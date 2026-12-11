@@ -16,9 +16,7 @@ DNF_LIST := $(TOOLS) $(RUNTIMES) $(DB) $(BUILD)
 # other installed apps that write to the info dir
 INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
 
-.PHONY: TBX-README.md
-
-default: init install neovim otp binistall TBX-README.md
+default: init # install neovim otp binistall TBX-README.md
 	printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
 	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
 	buildah push ghcr.io/grantmacken/tbx:latest
@@ -61,7 +59,7 @@ init: latest/fedora-toolbox.json
 	# --env UV_TOOL_DIR=/var/lib/uv_tools 
 	echo '✅ Base image pulled and working container created'
 
-install:
+dnf_install:
 	$(RUN) dnf update -y &>/dev/null
 	$(INSTALL) $(DEVEL) &>/dev/null
 	$(INSTALL) $(BUILD) &>/dev/null
@@ -94,7 +92,7 @@ info/neovim.md:
 
 ####################################################
 
-otp: erlang elixir erlang-rebar3 gleam
+otp_install: erlang elixir erlang-rebar3 gleam
 
 erlang: info/erlang.md
 
@@ -202,8 +200,21 @@ info/gleam.md: files/gleam/gleam
 	$(call to_info,gleam,$${VER},Gleam programming language)
 	printf '✅ gleam install completed \n'
 
+info/cargo.md: 
+	mkdir -p $(dir $@)
+	# VER=$$($(RUN) cargo --version | awk '{print $$2}')
+	# $(call to_info,cargo,$${VER},Rust package manager)
+	$(RUN) mkdir -p /usr/local/cargo
+	$(RUN) cargo install cargo-binstall -y --root /usr/local/cargo
+	$(RUN) ls -al /usr/local/cargo/bin/
+	$(RUN) ln -sf /usr/local/cargo/bin/cargo-binstall /usr/local/bin/cargo-binstall
+	$(RUN) cargo-binstall --help
+	$(RUN) cargo-binstall -y wasmtime-cli
+	$(RUN) cargo --list
+	printf '✅ cargo install completed \n']
 
-binistall: 
+
+cargo-install:  info/cargo.md
 	$(RUN) mkdir -p /usr/local/cargo
 	$(RUN) cargo install cargo-binstall --root /usr/local/cargo
 	$(RUN) ls -al /usr/local/cargo/bin/

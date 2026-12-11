@@ -23,7 +23,15 @@ jobs:
           password: ${{ github.token }}
       - uses: actions/checkout@v4
       - name: buildah toolbox build
-        run: make
+        run: | 
+          make init
+          make dnf_install
+          make neovim_install
+          make cargo_install
+          make otp_install
+          make neovim_install
+          
+          
       # - name: Set up Git
       #   run: |
       #     git config --local user.name "github-actions[bot]"
