@@ -209,7 +209,7 @@ info/gleam.md: files/gleam/gleam
 info/cargo.md: 
 	mkdir -p $(dir $@)
 	$(RUN) mkdir -p /usr/local/cargo
-	$(RUN) cargo install cargo-binstall -y --root /usr/local/cargo
+	$(RUN) cargo install cargo-binstall --root /usr/local/cargo
 	$(RUN) ls -al /usr/local/cargo/bin/
 	$(RUN) ln -sf /usr/local/cargo/bin/cargo-binstall /usr/local/bin/cargo-binstall
 	$(RUN) cargo-binstall --help
