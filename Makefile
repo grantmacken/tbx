@@ -53,7 +53,10 @@ init: latest/fedora-toolbox.json
 	--label summary='a bespoke toolbox' \
 	--label maintainer='Grant MacKenzie <grantmacken@gmail.com>' \
 	--env lang=C.UTF-8 \
-	--env ELIXIR_ERL_OPTIONS="+fnu" $(WORKING_CONTAINER)
+	--env ELIXIR_ERL_OPTIONS="+fnu" \
+	--env CPPFLAGS="-D_DEFAULT_SOURCE" \
+	--env CARGO_HOME="/usr/local/cargo" \
+	$(WORKING_CONTAINER)
 	# --env UV_TOOL_BIN_DIR=/usr/local/bin \
 	# --env UV_TOOL_DIR=/var/lib/uv_tools 
 	echo '✅ Base image pulled and working container created'
