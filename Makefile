@@ -208,8 +208,6 @@ info/gleam.md: files/gleam/gleam
 
 info/cargo.md: 
 	mkdir -p $(dir $@)
-	# VER=$$($(RUN) cargo --version | awk '{print $$2}')
-	# $(call to_info,cargo,$${VER},Rust package manager)
 	$(RUN) mkdir -p /usr/local/cargo
 	$(RUN) cargo install cargo-binstall -y --root /usr/local/cargo
 	$(RUN) ls -al /usr/local/cargo/bin/
@@ -217,7 +215,7 @@ info/cargo.md:
 	$(RUN) cargo-binstall --help
 	$(RUN) cargo-binstall -y wasmtime-cli
 	$(RUN) cargo --list
-	printf '✅ cargo install completed \n']
+	printf '✅ cargo install completed \n'
 
 
 cargo-install:  info/cargo.md
