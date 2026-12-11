@@ -15,29 +15,35 @@ DB := sqlite
 DNF_LIST := $(TOOLS) $(RUNTIMES) $(DB) $(BUILD) 
 # other installed apps that write to the info dir
 INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
+.PHONY: default init dnf_install neovim_install otp_install cargo-install FORCE
 
-default: init # install neovim otp binistall TBX-README.md
+default: init # install neovim otp binistall TBX_README.md
 	printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
 	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
 	buildah push ghcr.io/grantmacken/tbx:latest
 	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
 
-TBX-README.md: 
+TBX_README.md: FORCE
 	echo '##[ $@ ]##'
+	rm -f "$@.rows"
 	printf '%s\n' 'The following applications are included in this toolbox:' > "$@"
-	$(call tr,"Name","Version","Summary", $@)
-	$(call tr,"----","-------","-------", $@)
-	for pkg in $(DNF_LIST)
+	$(call tr,"Name","Version","Summary",$@)
+	$(call tr_rule,$@)
+	for pkg in $(sort $(DNF_LIST))
 	do
-	$(call dnf_to_table_row,$${pkg},$@)
+	$(call dnf_to_table_row,$${pkg},"$@.rows")
 	done
 	for file in info/*.md
 	do
-	NAME=$$(grep -oP '^Name:\s\K.+' $$file  ) || true
-	VER=$$(grep -oP '^Version:\s\K.+' $$file ) || true
-	SUM=$$(grep -oP '^Summary:\s\K.+' $$file ) || true
-	$(call tr,$${NAME},$${VER},$${SUM},$@)
+	[ -e "$$file" ] || continue
+	NAME=$$(grep -oP '^Name:\s+\K.+' "$$file" || true)
+	VER=$$(grep -oP '^Version:\s+\K.+' "$$file" || true)
+	SUM=$$(grep -oP '^Summary:\s+\K.+' "$$file" || true)
+	$(call tr,$${NAME},$${VER},$${SUM},"$@.rows")
 	done
+	LC_ALL=C sort -f "$@.rows" | iconv -f UTF-8 -t ASCII//TRANSLIT//IGNORE >> "$@"
+	rm -f "$@.rows"
+	printf '✅ %s created\n' $@
 
 latest/fedora-toolbox.json:
 	mkdir -p $(dir $@)
@@ -69,7 +75,7 @@ dnf_install:
 
 ####################################################
 
-neovim: info/neovim.md
+neovim_install: info/neovim.md
 	printf '✅  neovim installed \n'
 
 info/neovim.md:

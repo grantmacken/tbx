@@ -19,8 +19,11 @@ TAR_NO_STRIP := tar xz -C
 HEADING1 := \#
 HEADING2 := $(HEADING1)$(HEADING1)
 
-max_field := $(shell echo -n 'copilot-language-server' | wc -c)
-tr = printf "| %-$(max_field)s | %-8s | %-85s |\n" "$(1)" "$(2)" "$(3)" | tee -a $(4)
+# - Name column width: longest entry across DNF_LIST and info/*.md, floor of 8
+# - recursive (=) so DNF_LIST/INFO_LIST expand at use time, not at include time
+max_field = $(shell { printf '%s\n' $(DNF_LIST) $(INFO_LIST); for f in info/*.md; do [ -e "$$f" ] || continue; basename "$$f" .md; done; } | awk '{ if (length > m) m = length } END { print (m < 8 ? 8 : m) }')
+tr = printf "| %-$(max_field)s | %-8s | %-85s |\n" "$(1)" "$(2)" "$(3)" >> $(4)
+tr_rule = printf '|%s|%s|%s|\n' '---' '---' '---' >> $(1)
 bduName = jq -r ".assets[] | select(.name == \"$1\") | .browser_download_url" $2
 bduContains = jq -r ".assets[] | select(.browser_download_url | contains(\"$1\")) | .browser_download_url" $2
 
@@ -36,18 +39,18 @@ define dnf_installed_info
 LINES=$$($(RUN) dnf info --installed $(1))
 # extract 'name', 'version', 'summary'
 VER=$$(echo "$${LINES}" | grep -oP '^Version\s+:\s+\K.+' || true)
-SUM=$$(echo -e "$${LINES}" | grep -oP '^Summary\s+:\s+\K(\d+\.){1,2}\d+' || true)
+SUM=$$(echo -e "$${LINES}" | grep -oP '^Summary\s+:\s+\K.+' || true)
 $(file >>$(2), printf "| %-$(max_field)s | %-8s | %-85s |\n" "$(1)" "$${VER}" "$${SUM}")
 endef
 
 define dnf_to_table_row
 	PKGNAME=$$($(RUN) rpm -q --whatprovides --qf '%{NAME}\n' $(1) 2>/dev/null | head -1 || true)
 	if [ -n "$${PKGNAME}" ] && LINES=$$($(RUN) dnf info --installed $${PKGNAME} 2>/dev/null); then
-	VER=$$(echo "$${LINES}" | grep -oP '^Version\s+:\s+\K(\d+\.){1,2}\d+' || true)
+	VER=$$(echo "$${LINES}" | grep -oP '^Version\s+:\s+\K\S+' || true)
 	SUM=$$(echo "$${LINES}" | grep -oP '^Summary\s+:\s+\K.+' | iconv -f UTF-8 -t ASCII//TRANSLIT || true)
 	$(call tr,$(1),$${VER},$${SUM},$(2))
 	else
-	$(call tr,$(1),'Not installed','Not available',$(2))
+	$(call tr,$(1),Not installed,Not available,$(2))
 	fi
 endef
 
