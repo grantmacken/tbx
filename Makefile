@@ -15,7 +15,8 @@ INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
 
 .PHONY: TBX-README.md
 
-default: init 
+
+default: init install neovim otp TBX-README.md
 	# printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
 	# buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
 	# buildah push ghcr.io/grantmacken/tbx-$@:latest
@@ -58,7 +59,6 @@ init: latest/fedora-toolbox.json
 	# $(ADD) files/ $(DIR_BIN)/ &>/dev/null
 
 install:
-	# echo '##[ $@ ]##'
 	$(RUN) dnf update -y &>/dev/null
 	$(INSTALL) $(DEVEL) &>/dev/null
 	$(INSTALL) $(BUILD) &>/dev/null
@@ -73,7 +73,6 @@ neovim: info/neovim.md
 
 info/neovim.md:
 	mkdir -p $(dir $@)
-	# echo '##[ $(basename $(notdir $@)) ]##'
 	PKG=$(basename $(notdir $@))
 	TARGET=files/$${PKG}/usr/local
 	mkdir -p $${TARGET}
@@ -104,7 +103,6 @@ latest/erlang.json:
 	$(WGET) https://api.github.com/repos/erlang/otp/releases/latest -O $@
 
 info/erlang.md: latest/erlang.json
-	echo '##[ $@ ]##'
 	mkdir -p $(dir $@)
 	mkdir -p files/otp
 	TAG_NAME=$$(jq -r '.tag_name' $<)
@@ -161,35 +159,29 @@ info/elixir.md: latest/elixir.json
 info/mix.md:
 	mkdir -p $(dir $@)
 	VER=$$($(RUN) mix --version | grep -oP 'Mix \K(\d+\.){2}\d+')
-	$(call to_info,mxi,$${VER},a build tool that ships with Elixir)
+	$(call to_info,mix,$${VER},a build tool that ships with Elixir)
 	printf '✅ mix install completed \n'
 
 erlang-rebar3: info/erlang-rebar3.md
 latest/erlang-rebar3.json:
-	# echo '##[ $@ ]##'
 	mkdir -p $(dir $@)
 	$(WGET) https://api.github.com/repos/erlang/rebar3/releases/latest -O $@
 
 info/erlang-rebar3.md: latest/erlang-rebar3.json
-	# echo '##[ $(basename $(notdir $@)) ]##'
 	SRC=$(shell $(call bduName,rebar3,$<))
 	$(ADD) $${SRC} /usr/local/bin/rebar3 &>/dev/null
-	# success|failure check
 	VER=$$($(RUN) rebar3 --version | awk '{print $$2}') 
 	$(call to_info,rebar3,$${VER},a tool for working with Erlang projects)
 	printf '✅ rebar3 install completed \n'
 
-##[[ GLEAM ]]##
 gleam: info/gleam.md
 
 latest/gleam.json:
-	# echo '##[ $@ ]##'
 	mkdir -p $(dir $@)
 	$(WGET) https://api.github.com/repos/gleam-lang/gleam/releases/latest -O- |
 	jq -r '.assets[] | select(.name | endswith("x86_64-unknown-linux-musl.tar.gz"))' > $@
 
 files/gleam/gleam: latest/gleam.json
-	#echo '##[ $@ ]##'
 	mkdir -p $(dir $@)
 	$(RUN) rm -f /usr/local/bin/gleam
 	SRC=$$(jq -r '.browser_download_url' $<)
@@ -199,7 +191,6 @@ files/gleam/gleam: latest/gleam.json
 ####################################################
 
 info/gleam.md: files/gleam/gleam
-	# echo '##[ $@ ]##'
 	mkdir -p $(dir $@)
 	$(ADD) files/gleam/gleam /usr/local/bin/gleam &>/dev/null
 	$(RUN) chmod +x /usr/local/bin/gleam
