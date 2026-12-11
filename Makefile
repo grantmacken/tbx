@@ -2,10 +2,13 @@ include inc/meta.mk
 WORKING_CONTAINER := fedora-toolbox-working-container
 include inc/define.mk
 
-TOOLS := bat fd-find fzf gh host-spawn jq ledger ripgrep stow wl-clipboard zoxide ShellCheck 
+RUST_TOOLS := atuin bat eza fd-find ripgrep zoxide
+GO_TOOLS := fzf gh
+MISC_TOOLS := jq ledger stow wl-clipboard ShellCheck
+TOOLS := $(RUST_TOOLS) $(GO_TOOLS) $(MISC_TOOLS)
 BUILD := gcc gcc-c++ pcre2 make autoconf pkgconf
 DEVEL := libicu gettext-devel glibc-devel libevent-devel ncurses-devel openssl-devel perl-devel readline-devel zlib-devel
-RUNTIMES := golang nodejs uv
+RUNTIMES := rust cargo golang nodejs uv 
 DB := sqlite
 # - these are listed in the README.md table
 # packages installed via dnf excluse devlopment packages
@@ -15,7 +18,7 @@ INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
 
 .PHONY: TBX-README.md
 
-default: init install neovim otp TBX-README.md
+default: init install neovim otp binistall TBX-README.md
 	printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
 	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
 	buildah push ghcr.io/grantmacken/tbx:latest
@@ -195,4 +198,15 @@ info/gleam.md: files/gleam/gleam
 	VER=$$($(RUN) gleam --version | awk '{print $$2}')
 	$(call to_info,gleam,$${VER},Gleam programming language)
 	printf '✅ gleam install completed \n'
+
+
+binistall: 
+	$(RUN) mkdir -p /usr/local/cargo
+	$(RUN) cargo install cargo-binstall --root /usr/local/cargo
+	$(RUN) ls -al /usr/local/cargo/bin/
+	$(RUN) ln -sf /usr/local/cargo/bin/cargo-binstall /usr/local/bin/cargo-binstall
+	$(RUN) cargo-binstall --help
+	$(RUN) cargo-binstall wasmtime-cli
+	$(RUN) cargo --list
+
 
