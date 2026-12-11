@@ -15,12 +15,11 @@ INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
 
 .PHONY: TBX-README.md
 
-
 default: init install neovim otp TBX-README.md
-	# printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
-	# buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
-	# buildah push ghcr.io/grantmacken/tbx-$@:latest
-	# printf '✅ Image pushed to ghcr.io/grantmacken/tbx-%s:latest\n' $@
+	printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
+	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
+	buildah push ghcr.io/grantmacken/tbx:latest
+	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
 
 TBX-README.md: 
 	echo '##[ $@ ]##'
@@ -55,8 +54,6 @@ init: latest/fedora-toolbox.json
 	# --env UV_TOOL_BIN_DIR=/usr/local/bin \
 	# --env UV_TOOL_DIR=/var/lib/uv_tools 
 	echo '✅ Base image pulled and working container created'
-	# mkdir -p info
-	# $(ADD) files/ $(DIR_BIN)/ &>/dev/null
 
 install:
 	$(RUN) dnf update -y &>/dev/null

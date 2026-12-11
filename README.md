@@ -11,14 +11,9 @@ set runtime ENV variables to set global package install directories to $HOME/ fo
    go: => set up go and set global go packages install directory to $HOME/
    elixir: => set up mix and set global mix packages install directory to $HOME/
 
-lsp servers, linters, or formatters in this image
-
-
-
+do not install lsp servers, linters, or formatters in this image
 
 -->
-
-
 
 The following applications are included in this toolbox: 
 ## build tools 
