@@ -29,21 +29,22 @@ jobs:
           make neovim_install
           make cargo-install
           make otp_install
-          make TBX_README.md
-          cat TBX_README.md
-
-      # - name: Set up Git
-      #   run: |
-      #     git config --local user.name "github-actions[bot]"
-      #     git config --local user.email "github-actions[bot]@users.noreply.github.com"
-      #     git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-      # - name: Commit and push README.md changes
-      #   run: |
-      #     rm -f README.md # remove if exists to avoid git add errors
-      #     touch README.md
-      #     cat TBX-README.md > README.md
-      #     git add README.md
-      #     git commit -m "Update README.md from Makefile build" README.md || echo "No changes to commit"
-      #     git push origin HEAD:${GITHUB_REF#refs/heads/}
-      #   env:
-      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          make README.md
+          cat README.md
+      - name: Set up Git
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+      - name: Commit and push README.md changes
+        run: |
+          git add README.md
+          if git diff --cached --quiet -- README.md; then
+            printf '✅ README.md unchanged\n'
+            exit 0
+          fi
+          git commit -q -m 'docs: regenerate README.md from the toolbox build' -- README.md
+          git push origin "HEAD:${GITHUB_REF#refs/heads/}"
+          printf '✅ README.md committed and pushed\n'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
