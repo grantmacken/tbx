@@ -15,17 +15,23 @@ DB := sqlite
 DNF_LIST := $(TOOLS) $(RUNTIMES) $(DB) $(BUILD) 
 # other installed apps that write to the info dir
 INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
-.PHONY: default init dnf_install neovim_install otp_install cargo-install FORCE
+.PHONY: default init push dnf_install neovim_install otp_install cargo-install FORCE
 
-default: init # install neovim otp binistall TBX_README.md
+default: init # install neovim otp bininstall README.md
 	printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
 	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest &>/dev/null
 	buildah push ghcr.io/grantmacken/tbx:latest &>/dev/null
 	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
 
-TBX_README.md: FORCE
+push:
+	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
+	buildah push ghcr.io/grantmacken/tbx:latest
+	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
+
+README.md: push
 	rm -f "$@.rows"
-	printf '%s\n' 'The following applications are included in this toolbox:' > "$@"
+	cat preamble.md > "$@"
+	printf '%s\n\n' 'The following applications are included in this toolbox:' >> "$@"
 	$(call tr,"Name","Version","Summary",$@)
 	$(call tr_rule,$@)
 	for pkg in $(sort $(DNF_LIST))
