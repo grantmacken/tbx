@@ -1,18 +1,16 @@
-name: Sequential Toolbox Builds
+name: tbx_build
 on:
   # Run weekly on Sunday at 00:00 UTC
   schedule:
     - cron: '0 0 * * 0'
   # Allow manual triggering
   workflow_dispatch:
-
 jobs:
   # First branch build job
-  build-toolboxes:
+  build-tbx:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: false
-    # https://docs.github.com/en/actions/reference/authentication-in-a-workflow
     permissions:
       contents: write
       packages: write
@@ -25,7 +23,14 @@ jobs:
           password: ${{ github.token }}
       - uses: actions/checkout@v4
       - name: buildah toolbox build
-        run: make
+        run: |
+          make init
+          make dnf_install
+          make neovim_install
+          make cargo-install
+          make otp_install
+          make README.md
+          cat README.md
       - name: Set up Git
         run: |
           git config --local user.name "github-actions[bot]"
@@ -33,13 +38,13 @@ jobs:
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
       - name: Commit and push README.md changes
         run: |
-          rm -f README.md # remove if exists to avoid git add errors
-          touch README.md
-          cat tooling/README.md > README.md
-          cat runtimes/README.md  >> README.md
-          cat coding/README.md  >> README.md
           git add README.md
-          git commit -m "Update README.md from Makefile build" README.md || echo "No changes to commit"
-          git push origin HEAD:${GITHUB_REF#refs/heads/}
+          if git diff --cached --quiet -- README.md; then
+            printf '✅ README.md unchanged\n'
+            exit 0
+          fi
+          git commit -q -m 'docs: regenerate README.md from the toolbox build' -- README.md
+          git push origin "HEAD:${GITHUB_REF#refs/heads/}"
+          printf '✅ README.md committed and pushed\n'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

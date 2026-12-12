@@ -1,120 +1,51 @@
-## build tools 
+## tbx toolbox
+
+A Fedora [toolbox](https://containertoolbx.org/) image built by this repo's
+`Makefile`: CLI tools, language runtimes and Neovim in one container, published
+to `ghcr.io/grantmacken/tbx`.
 
 ```
-podman pull ghcr.io/grantmacken/tbx-build-tools:latest
+podman pull ghcr.io/grantmacken/tbx:latest
 toolbox list --containers
-toolbox rm building -f || true
-toolbox create --image ghcr.io/grantmacken/tbx-build-tools:latest building
-toolbox enter building
+toolbox rm tbx -f || true
+toolbox create --image ghcr.io/grantmacken/tbx:latest tbx
+toolbox enter tbx
 ```
 
+The following applications are included in this toolbox:
 
-The building toolbox container provides three tooling categories
- - build tools: gcc, gcc-c++, pcre2, autoconf, and pkgconf
- - development headers and libraries
- - CLI tools
-
- In addition to the CLI tools provided by the Fedora toolbox, we have included the following The CLI tools:
-
-
-| Name                    | Version  | Summary                                                                               |
-| ----                    | -------  | -------                                                                               |
-| gh                      | 2.103.3  | GitHub\xe2\x80\x99s official command line tool.                                       |
-| make                    | 4.4.1    | A GNU tool which simplifies the build process for users                               |
-| stow                    | 2.4.1    | Manage the installation of software packages from source                              |
-| bat                     | 0.26.1   | Cat(1) clone with wings                                                               |
-| fd-find                 | 10.4.2   | Fd is a simple, fast and user-friendly alternative to find                            |
-| fzf                     | 0.74.5   | A command-line fuzzy finder written in Go                                             |
-| host-spawn              | 1.6.2    | Run commands on your host from inside your toolbox or flatpak sandbox                 |
-| jq                      | 1.8.1    | Command-line JSON processor                                                           |
-| ripgrep                 | 15.2.0   | Line-oriented search tool                                                             |
-| wl-clipboard            | 2.2.1    | Command-line copy/paste utilities for Wayland                                         |
-| zoxide                  | 0.9.8    | Smarter cd command for your terminal                                                  |
-| ledger                  | 3.4.1    | A powerful command-line double-entry accounting system                                |
-| w3m                     | 0.5.3    | Pager with Web browsing abilities                                                     |
-| google-cloud-cli        | 591.0.0  | gcloud command line interface                                                         |
-# runtimes
-
-```
-podman pull ghcr.io/grantmacken/tbx-runtimes:latest
-toolbox list --containers
-toolbox rm runtimes -f || true
-toolbox create --image ghcr.io/grantmacken/tbx-runtimes:latest runtimes
-toolbox enter runtimes
-```
-
-The runtimes container provides runtimes for various programming languages.
-
-## The beam and associated language and tooling
-
-Included in this toolbox are the latest releases of the Erlang, Elixir and Gleam programming languages.
-The Erlang programming language is a general-purpose, concurrent, functional programming language
-and **runtime** system. It is used to build massively scalable soft real-time systems with high availability.
-The BEAM is the virtual machine at the core of the Erlang Open Telecom Platform (OTP).
-The included Elixir and Gleam programming languages also run on the BEAM.
-BEAM tooling included is the latest versions of the Rebar3 and the Mix build tools.
-The gleam programming language is also included.
-Gleam is a statically typed language for building scalable and maintainable applications.
-It compiles to efficient Erlang code that runs on the BEAM virtual machine.
-It can also can compile to JavaScript for building web applications.
-Which is why we also include Nodejs in this toolbox.
-
-## nodejs
-Also included in this toolbox is the nodejs runtime and associated tooling.
-Nodejs is a JavaScript runtime built on Chrome's V8 JavaScript engine.
-Included is the latest version of Nodejs along with the npm package manager.
-
-## Python runtime and tooling
-Python is is already included in the Fedora base image.
-We add the uv package manager for Python.
-The uv package manager is a fast dependency resolver and package manager for Python.
-It is designed to be a modern alternative to pip and poetry.
-
-| Name                    | Version  | Summary                                                                               |
-| ----                    | -------  | -------                                                                               |
-| erlang                  | OTP-29.1.2 | General-purpose programming language and runtime environment                          |
-| rebar3                  | 3.28.0   | Tool for working with Erlang projects                                                 |
-| elixir                  | 1.20.5   | A modern approach to programming for the Erlang VM                                    |
-| gleam                   | 1.19.2   | Gleam programming language                                                            |
-| golang                  | 1.26.10  | The Go Programming Language                                                           |
-| nodejs                  | 22.23.1  | JavaScript runtime                                                                    |
-| uv                      | 0.12.24  | An extremely fast Python package installer and resolver, written in Rust              |
-# tbx-coding: a toolbox for coding
-
-This tbx-coding toolbox container image is built **from**
- - the tbx-runtimes toolbox image which is built **from**
- - the tbx-build-tools toolbox image which is built **from**
- - the fedora toolbox container image.
-
-This tbx-coding toolbox includes a selection of development tools focused on coding, including neovim, language servers, linters, and formatters.
-## Features
- - Neovim: A modern and extensible text editor.
- - Language Servers: Support for various programming languages to provide features like auto-completion, go-to-definition, and real-time error checking.
- - Linters and Formatters: Tools to help maintain code quality and consistency.
-
-## Usage
-To install the toolbox container image, use the following command:
-```bash
-podman pull ghcr.io/grantmacken/tbx-coding:latest
-toolbox create --image ghcr.io/grantmacken/tbx-coding:latest coding
-toolbox enter coding
-```
-
-Once inside the toolbox, you can start Using neovim and other installed tools for your coding projects.
-
-| Name                    | Version  | Summary                                                                               |
-| ----                    | -------  | -------                                                                               |
-| neovim                  | 0.13.0   | Neovim text editor                                                                    |
-| harper-ls               | 3.0.0    | 'Harper Language Server Grammar Checker'                                              |
-| lua-language-server     | 3.19.2   | 'Lua language server'                                                                 |
-| tombi                   | v1.9.8   | "TOML Formatter                                                                       |
-| mbake                   | v1.5.0   | Makefile formatter and linter                                                         |
-| bash-language-server    | 5.8.1    | A language server for Bash                                                            |
-| copilot                 | 1.0.105  | GitHub Copilot CLI brings the power of Copilot coding agent directly to your terminal. |
-| copilot-language-server | 1.565.1  | Your AI pair programmer                                                               |
-| tree-sitter-cli         | 0.27.1   | CLI for generating fast incremental parsers                                           |
-| vscode-langservers      | 4.10.0   | HTML/CSS/JSON/ESLint language servers extracted from [vscode](https://github.com/Microsoft/vscode). |
-| yaml-language-server    | 2.0.0    | YAML language server                                                                  |
-| pi-coding-agent         | 1.4.0    | minimal agent harness                                                                 |
-| ShellCheck              | 0.11.0   | Shell script analysis tool                                                            |
-| shfmt                   | 3.7.0    | Shell formatter                                                                       |
+| Name           | Version  | Summary                                                                               |
+|---|---|---|
+| atuin          | 18.12.1  | Magical shell history                                                                 |
+| autoconf       | 2.73     | A GNU tool for automatically configuring source code                                  |
+| bat            | 0.26.1   | Cat(1) clone with wings                                                               |
+| cargo          | 1.100.0  | Rust's package manager and build tool                                                 |
+| cargo-binstall | 1.30.0   | binary installer for cargo crates                                                     |
+| elixir         | v1.20.5  | elixir programming language                                                           |
+| Erlang/OTP     | 29.2     | erlang programming language and runtime system                                        |
+| eza            | 0.23.5   | Modern replacement for ls                                                             |
+| fd-find        | 10.5.2   | Fd is a simple, fast and user-friendly alternative to find                            |
+| fzf            | 0.75.0   | A command-line fuzzy finder written in Go                                             |
+| gcc            | 16.2.1   | Various compilers (C, C++, Objective-C, ...)                                          |
+| gcc-c++        | 16.2.1   | C++ support for GCC                                                                   |
+| gh             | 2.104.0  | GitHub's official command line tool                                                   |
+| gleam          | 1.19.2   | Gleam programming language                                                            |
+| golang         | 1.27.5   | The Go Programming Language                                                           |
+| host-spawn     | 1.6.2    | Run commands on your host from inside your toolbox or flatpak sandbox                 |
+| jq             | 1.8.2    | Command-line JSON processor                                                           |
+| ledger         | 3.4.1    | A powerful command-line double-entry accounting system                                |
+| make           | 4.4.1    | A GNU tool which simplifies the build process for users                               |
+| mix            | 1.20.5   | a build tool that ships with Elixir                                                   |
+| neovim         | 0.14.0   | Neovim text editor                                                                    |
+| nodejs         | 22.23.4  | Node.js JavaScript runtime \xe2\x80\x93 rolling stream                                |
+| pcre2          | 10.49    | Perl-compatible regular expression library                                            |
+| pkgconf        | 2.5.1    | Package compiler and linker metadata toolkit                                          |
+| rebar3         | 3.28.1   | a tool for working with Erlang projects                                               |
+| ripgrep        | 15.2.0   | Line-oriented search tool                                                             |
+| rust           | 1.100.0  | The Rust Programming Language                                                         |
+| sqlite         | 3.54.1   | Library that implements an embeddable SQL database engine                             |
+| stow           | 2.4.1    | Manage the installation of software packages from source                              |
+| uv             | 0.13.13  | An extremely fast Python package installer and resolver, written in Rust              |
+| wasmtime       | 51.0.1   | fast and secure runtime for WebAssembly                                               |
+| wl-clipboard   | 2.3.0    | Command-line copy/paste utilities for Wayland                                         |
+| zoxide         | 0.9.9    | Smarter cd command for your terminal                                                  |
