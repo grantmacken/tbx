@@ -4,7 +4,7 @@ include inc/define.mk
 
 RUST_TOOLS := atuin bat eza fd-find ripgrep zoxide
 GO_TOOLS := fzf gh
-MISC_TOOLS := jq ledger stow wl-clipboard ShellCheck
+MISC_TOOLS := jq ledger stow wl-clipboard host-spawn
 TOOLS := $(RUST_TOOLS) $(GO_TOOLS) $(MISC_TOOLS)
 BUILD := gcc gcc-c++ pcre2 make autoconf pkgconf
 DEVEL := libicu gettext-devel glibc-devel libevent-devel ncurses-devel openssl-devel perl-devel readline-devel zlib-devel
@@ -71,7 +71,6 @@ dnf_install:
 	$(INSTALL) $(RUNTIMES) $(DB) &>/dev/null
 	printf '✅ dnf installs completed \n'
 
-
 neovim_install: info/neovim.md
 	printf '✅  neovim installed \n'
 
@@ -93,8 +92,6 @@ info/neovim.md:
 	printf 'Version: %s\n' "$${VER}" >> "$@"
 	printf 'Summary: %s\n' 'Neovim text editor' >> "$@"
 
-####################################################
-
 otp_install: erlang elixir erlang-rebar3 gleam
 	printf '✅ OTP install completed \n'
 
@@ -103,8 +100,6 @@ erlang: info/erlang.md
 
 latest/erlang.json:
 	mkdir -p $(dir $@)
-	# select tags that start with OTP- and sort by version, then take the first one
-	#otp_src_29.1.2.tar.gz OTP-29.1.2" 
 	$(WGET) https://api.github.com/repos/erlang/otp/releases/latest -O $@
 
 info/erlang.md: latest/erlang.json
@@ -113,8 +108,6 @@ info/erlang.md: latest/erlang.json
 	TAG_NAME=$$(jq -r '.tag_name' $<)
 	VER=$$(echo $${TAG_NAME} | cut -d'-' -f2)
 	SRC="https://github.com/erlang/otp/releases/download/$${TAG_NAME}/otp_src_$${VER}.tar.gz"
-	# echo "Erlang/OTP Version: $${VER}"
-	# echo "Source URL: $${SRC}" 
 	$(WGET) $${SRC} -O- | $(TAR) files/otp &>/dev/null
 	$(ADD) files/otp /tmp/otp &>/dev/null
 	$(RUN) sh -c 'cd /tmp/otp && ./configure \
@@ -191,7 +184,7 @@ files/gleam/gleam: latest/gleam.json
 	mkdir -p $(dir $@)
 	$(RUN) rm -f /usr/local/bin/gleam &>/dev/null
 	SRC=$$(jq -r '.browser_download_url' $<)
-	curl -L "$${SRC}" | tar xz -C $(dir $@) &>/dev/null
+	curl -fsSL "$${SRC}" | tar xz -C $(dir $@) &>/dev/null
 	test -f $@
 
 info/gleam.md: files/gleam/gleam
