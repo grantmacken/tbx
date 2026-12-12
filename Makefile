@@ -208,7 +208,9 @@ info/cargo-binstall.md:
 	$(RUN) cargo install cargo-binstall --root /usr/local/cargo &>/dev/null
 	$(RUN) ln -sf /usr/local/cargo/bin/cargo-binstall /usr/local/bin/cargo-binstall &>/dev/null
 	$(RUN) cargo --list &>/dev/null
-	VER=$$($(RUN) cargo-binstall --version | awk '{print $$2}')
+	# cargo-binstall defines --version <VERSION>, so read the installed version from cargo's own metadata
+	VER=$$($(RUN) sh -c "cargo install --list | sed -n 's/^cargo-binstall v\([^:]*\):.*/\1/p'" | head -1)
+	[ -n "$${VER}" ] || VER=unknown
 	$(call to_info,cargo-binstall,$${VER},binary installer for cargo crates)
 
 info/wasmtime.md: info/cargo-binstall.md
@@ -216,6 +218,7 @@ info/wasmtime.md: info/cargo-binstall.md
 	$(RUN) cargo-binstall -y wasmtime-cli &>/dev/null
 	$(RUN) ln -sf /usr/local/cargo/bin/wasmtime /usr/local/bin/wasmtime &>/dev/null
 	VER=$$($(RUN) wasmtime --version | awk '{print $$2}')
+	[ -n "$${VER}" ] || VER=unknown
 	$(call to_info,wasmtime,$${VER},fast and secure runtime for WebAssembly)
 
 cargo-install: info/cargo-binstall.md info/wasmtime.md
