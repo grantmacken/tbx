@@ -19,12 +19,11 @@ INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
 
 default: init # install neovim otp binistall TBX_README.md
 	printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
-	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
-	buildah push ghcr.io/grantmacken/tbx:latest
+	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest &>/dev/null
+	buildah push ghcr.io/grantmacken/tbx:latest &>/dev/null
 	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
 
 TBX_README.md: FORCE
-	echo '##[ $@ ]##'
 	rm -f "$@.rows"
 	printf '%s\n' 'The following applications are included in this toolbox:' > "$@"
 	$(call tr,"Name","Version","Summary",$@)
@@ -47,12 +46,11 @@ TBX_README.md: FORCE
 
 latest/fedora-toolbox.json:
 	mkdir -p $(dir $@)
-	echo '##[ $@ ]##'
-	skopeo inspect docker://registry.fedoraproject.org/fedora-toolbox:latest | jq '.' > $@
+	skopeo inspect docker://registry.fedoraproject.org/fedora-toolbox:latest 2>/dev/null | jq '.' > $@
 
 init: latest/fedora-toolbox.json
 	FROM_REGISTRY=$$(cat $< | jq -r '.Name')
-	buildah from "$${FROM_REGISTRY}:latest"
+	buildah from "$${FROM_REGISTRY}:latest" &>/dev/null
 	buildah config \
 	--label summary='a bespoke toolbox' \
 	--label maintainer='Grant MacKenzie <grantmacken@gmail.com>' \
@@ -60,7 +58,7 @@ init: latest/fedora-toolbox.json
 	--env ELIXIR_ERL_OPTIONS="+fnu" \
 	--env CPPFLAGS="-D_DEFAULT_SOURCE" \
 	--env CARGO_HOME="/usr/local/cargo" \
-	$(WORKING_CONTAINER)
+	$(WORKING_CONTAINER) &>/dev/null
 	# --env UV_TOOL_BIN_DIR=/usr/local/bin \
 	# --env UV_TOOL_DIR=/var/lib/uv_tools 
 	echo '✅ Base image pulled and working container created'
@@ -73,7 +71,6 @@ dnf_install:
 	$(INSTALL) $(RUNTIMES) $(DB) &>/dev/null
 	printf '✅ dnf installs completed \n'
 
-####################################################
 
 neovim_install: info/neovim.md
 	printf '✅  neovim installed \n'
@@ -99,11 +96,12 @@ info/neovim.md:
 ####################################################
 
 otp_install: erlang elixir erlang-rebar3 gleam
+	printf '✅ OTP install completed \n'
 
 erlang: info/erlang.md
+	printf '✅ erlang install completed \n'
 
 latest/erlang.json:
-	echo '##[ $@ ]##'
 	mkdir -p $(dir $@)
 	# select tags that start with OTP- and sort by version, then take the first one
 	#otp_src_29.1.2.tar.gz OTP-29.1.2" 
@@ -136,12 +134,14 @@ info/erlang.md: latest/erlang.json
 	$(RUN) sh -c 'cd /tmp/otp && make && make install' &>/dev/null
 	# success|failure check
 	$(RUN) erl -eval 'erlang:display(erlang:system_info(otp_release)), halt().'  -noshell &>/dev/null
-	$(RUN) rm -fR /tmp/otp
+	$(RUN) rm -fR /tmp/otp &>/dev/null
 	$(call to_info,Erlang/OTP,$${VER},erlang programming language and runtime system)
-	printf '✅ erlang install completed \n'
 
 ##[[ ELIXIR ]]##
 elixir: info/elixir.md info/mix.md
+	printf '✅ elixir install completed \n'
+	printf '✅ mix install completed \n'
+
 latest/elixir.json:
 	# echo '##[ $@ ]##'
 	mkdir -p $(dir $@)
@@ -153,21 +153,19 @@ info/elixir.md: latest/elixir.json
 	TAGNAME=$$(jq -r '.tag_name' $<)
 	TARBALL_URL=$$(jq -r '.tarball_url' $<)
 	mkdir -p files/elixir && $(WGET) $${TARBALL_URL} -O- | $(TAR) files/elixir &>/dev/null
-	$(RUN) mkdir -p /tmp/elixir
+	$(RUN) mkdir -p /tmp/elixir &>/dev/null
 	$(ADD) files/elixir /tmp/elixir &>/dev/null
 	$(RUN) sh -c 'cd /tmp/elixir && make && make install' &>/dev/null
-	$(RUN) rm -fR /tmp/elixir
+	$(RUN) rm -fR /tmp/elixir &>/dev/null
 	# success|failure check
 	$(RUN) elixir --version &>/dev/null
 	$(RUN) mix --version &>/dev/null
 	$(call to_info,elixir,$${TAGNAME},elixir programming language)
-	printf '✅ elixir install completed \n'
 
 info/mix.md:
 	mkdir -p $(dir $@)
 	VER=$$($(RUN) mix --version | grep -oP 'Mix \K(\d+\.){2}\d+')
 	$(call to_info,mix,$${VER},a build tool that ships with Elixir)
-	printf '✅ mix install completed \n'
 
 erlang-rebar3: info/erlang-rebar3.md
 latest/erlang-rebar3.json:
@@ -182,6 +180,7 @@ info/erlang-rebar3.md: latest/erlang-rebar3.json
 	printf '✅ rebar3 install completed \n'
 
 gleam: info/gleam.md
+	printf '✅ gleam install completed \n'
 
 latest/gleam.json:
 	mkdir -p $(dir $@)
@@ -190,41 +189,34 @@ latest/gleam.json:
 
 files/gleam/gleam: latest/gleam.json
 	mkdir -p $(dir $@)
-	$(RUN) rm -f /usr/local/bin/gleam
+	$(RUN) rm -f /usr/local/bin/gleam &>/dev/null
 	SRC=$$(jq -r '.browser_download_url' $<)
 	curl -L "$${SRC}" | tar xz -C $(dir $@) &>/dev/null
 	test -f $@
 
-####################################################
-
 info/gleam.md: files/gleam/gleam
 	mkdir -p $(dir $@)
 	$(ADD) files/gleam/gleam /usr/local/bin/gleam &>/dev/null
-	$(RUN) chmod +x /usr/local/bin/gleam
+	$(RUN) chmod +x /usr/local/bin/gleam &>/dev/null
 	$(RUN) gleam --version &>/dev/null
 	VER=$$($(RUN) gleam --version | awk '{print $$2}')
 	$(call to_info,gleam,$${VER},Gleam programming language)
-	printf '✅ gleam install completed \n'
 
-info/cargo.md: 
+info/cargo-binstall.md:
 	mkdir -p $(dir $@)
-	$(RUN) mkdir -p /usr/local/cargo
-	$(RUN) cargo install cargo-binstall --root /usr/local/cargo
-	$(RUN) ls -al /usr/local/cargo/bin/
-	$(RUN) ln -sf /usr/local/cargo/bin/cargo-binstall /usr/local/bin/cargo-binstall
-	$(RUN) cargo-binstall --help
-	$(RUN) cargo-binstall -y wasmtime-cli
-	$(RUN) cargo --list
+	$(RUN) mkdir -p /usr/local/cargo &>/dev/null
+	$(RUN) cargo install cargo-binstall --root /usr/local/cargo &>/dev/null
+	$(RUN) ln -sf /usr/local/cargo/bin/cargo-binstall /usr/local/bin/cargo-binstall &>/dev/null
+	$(RUN) cargo --list &>/dev/null
+	VER=$$($(RUN) cargo-binstall --version | awk '{print $$2}')
+	$(call to_info,cargo-binstall,$${VER},binary installer for cargo crates)
+
+info/wasmtime.md: info/cargo-binstall.md
+	mkdir -p $(dir $@)
+	$(RUN) cargo-binstall -y wasmtime-cli &>/dev/null
+	$(RUN) ln -sf /usr/local/cargo/bin/wasmtime /usr/local/bin/wasmtime &>/dev/null
+	VER=$$($(RUN) wasmtime --version | awk '{print $$2}')
+	$(call to_info,wasmtime,$${VER},fast and secure runtime for WebAssembly)
+
+cargo-install: info/cargo-binstall.md info/wasmtime.md
 	printf '✅ cargo install completed \n'
-
-
-cargo-install:  info/cargo.md
-	$(RUN) mkdir -p /usr/local/cargo
-	$(RUN) cargo install cargo-binstall --root /usr/local/cargo
-	$(RUN) ls -al /usr/local/cargo/bin/
-	$(RUN) ln -sf /usr/local/cargo/bin/cargo-binstall /usr/local/bin/cargo-binstall
-	$(RUN) cargo-binstall --help
-	$(RUN) cargo-binstall wasmtime-cli
-	$(RUN) cargo --list
-
-
