@@ -214,5 +214,14 @@ info/wasmtime.md: info/cargo-binstall.md
 	[ -n "$${VER}" ] || VER=unknown
 	$(call to_info,wasmtime,$${VER},fast and secure runtime for WebAssembly)
 
+info/treesitter.md: info/cargo-binstall.md
+	mkdir -p $(dir $@)
+	$(RUN) cargo-binstall -y tree-sitter-cli &>/dev/null
+	$(RUN) ln -sf /usr/local/cargo/bin/tree-sitter /usr/local/bin/tree-sitter&>/dev/null
+	VER=$$($(RUN)  tree-sitter --version | grep -oP 'v\K\d+\.\d+')
+	[ -n "$${VER}" ] || VER=unknown
+	$(call to_info,wasmtime,$${VER},fast and secure runtime for WebAssembly)
+
+
 cargo-install: info/cargo-binstall.md info/wasmtime.md
 	printf '✅ cargo install completed \n'
