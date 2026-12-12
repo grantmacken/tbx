@@ -30,6 +30,7 @@ jobs:
           make cargo-install
           make otp_install
           make TBX_README.md
+          cat TBX_README.md
 
       # - name: Set up Git
       #   run: |
@@ -43,6 +44,6 @@ jobs:
       #     cat TBX-README.md > README.md
       #     git add README.md
       #     git commit -m "Update README.md from Makefile build" README.md || echo "No changes to commit"
-      #     git push orirgin HEAD:${GITHUB_REF#refs/heads/}
+      #     git push origin HEAD:${GITHUB_REF#refs/heads/}
       #   env:
       #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
