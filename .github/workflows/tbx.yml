@@ -1,8 +1,8 @@
 name: tbx_build
 on:
-  push:
-    branches:
-      - tbx_consolidate
+  # Run weekly on Sunday at 00:00 UTC
+  schedule:
+    - cron: '0 0 * * 0'
   # Allow manual triggering
   workflow_dispatch:
 jobs:
