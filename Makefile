@@ -19,7 +19,6 @@ INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
 
 default: init 
 
-
 push:
 	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
 	buildah push ghcr.io/grantmacken/tbx:latest
