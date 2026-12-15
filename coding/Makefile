@@ -2,9 +2,6 @@ include ../inc/meta.mk
 WORKING_CONTAINER := tbx-working-container
 include ../inc/define.mk
 
-
-NPM :=  $(RUN) npm install --global 
-
 ## LIST OF PACKAGES TO INSTALL
 DNF_LIST     :=  ShellCheck shfmt
 BIN_LIST    :=  lua-language-server
@@ -31,7 +28,14 @@ push:
 	buildah push ghcr.io/grantmacken/tbx:latest
 	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
 
-lua-language-server: info/lua-language-server.md
+lua-language-server: scripts/lua-language-server info/lua-language-server.md
+
+scripts/lua-language-server:
+	mkdir -p $(dir $@)
+	printf '%s\n' '#!/usr/bin/bash' 'exec "/usr/local/lua-language-server/bin/lua-language-server" "$$@"' > $@
+	chmod +x $@
+	$(ADD) scripts/ $(DIR_BIN)/ &>/dev/null
+
 
 latest/lua-language-server.json:
 	mkdir -p $(dir $@)
@@ -71,7 +75,7 @@ info/pi-coding-agent.md:
 	NAME=$(basename $(notdir $@))
 	VER=$$(echo $$JSON | jq -r '."dist-tags".latest')
 	SUM='minimal agent harness'
-	$(NPM) --ignore-scripts @earendil-works/pi-coding-agent
+	$(NPM_INSTALL) --ignore-scripts @earendil-works/pi-coding-agent
 	# success|failure check
 	$(RUN) pi --version &> /dev/null
 	$(call to_info,$${NAME},$${VER},$${SUM})
