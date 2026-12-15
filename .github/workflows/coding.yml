@@ -6,8 +6,8 @@ on:
   # Run weekly on Sunday at 00:00 UTC
   # schedule:
   #   - cron: '0 0 * * 0'
-  # # Allow manual triggering
-  # workflow_dispatch:
+  # Allow manual triggering
+  workflow_dispatch:
 jobs:
   # First branch build job
   build-tbx:
