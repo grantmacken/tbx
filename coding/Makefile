@@ -2,9 +2,15 @@ include ../inc/meta.mk
 WORKING_CONTAINER := tbx-working-container
 include ../inc/define.mk
 
-DNF_LIST     :=  ShellCheck shfmt # 
 
-default: init lua-language-server
+NPM :=  $(RUN) npm install --global 
+
+## LIST OF PACKAGES TO INSTALL
+DNF_LIST     :=  ShellCheck shfmt
+BIN_LIST    :=  lua-language-server
+NPM_LIST     :=  pi-coding-agent
+
+default: init $(BIN_LIST) $(NPM_LIST)
 
 init: 
 	buildah from "ghcr.io/grantmacken/tbx:latest"
@@ -32,6 +38,7 @@ latest/lua-language-server.json:
 	$(WGET) https://api.github.com/repos/LuaLS/lua-language-server/releases/latest -O- | jq '.' > $@
 
 info/lua-language-server.md: latest/lua-language-server.json
+	mkdir -p $(dir $@)
 	# echo '##[ $(basename $(notdir $@)) ]##'
 	PKG=$(basename $(notdir $@))
 	# echo " - Binary Name:  $${PKG}"
@@ -44,11 +51,28 @@ info/lua-language-server.md: latest/lua-language-server.json
 	# the exec script in /usr/local/bin/lua-language-server will point to it
 	# these scripts are added in init target
 	# # success|failure check
-	$(RUN) which $${PKG} &> /dev/null
-	$(RUN) whereis $${PKG} &> /dev/null
-	$(RUN) $${PKG} --version &> /dev/null
+	$(RUN) which $${PKG}
+	$(RUN) whereis $${PKG}
+	$(RUN) $${PKG} --version 
 	# extract 'name', 'version', 'summary'
 	# get version from the binary
 	VER=$$($(RUN) lua-language-server --version)
 	$(call to_info,$${PKG},$${VER},'Lua language server')
+	printf '✅ Installed %s version %s\n' "$${PKG}" "$${VER}"
 
+
+
+pi-coding-agent: info/pi-coding-agent.md
+info/pi-coding-agent.md:
+	# echo '##[ $(basename $(notdir $@)) ]##'
+	JSON=$$($(RUN) npm view --json @earendil-works/pi-coding-agent | jq '.')
+	npm view --json @earendil-works/pi-coding-agent | jq '.name'
+	# extract 'name', 'version', 'description' into to a table row
+	NAME=$(basename $(notdir $@))
+	VER=$$(echo $$JSON | jq -r '."dist-tags".latest')
+	SUM='minimal agent harness'
+	$(NPM) --ignore-scripts @earendil-works/pi-coding-agent
+	# success|failure check
+	$(RUN) pi --version &> /dev/null
+	$(call to_info,$${NAME},$${VER},$${SUM})
+	printf '✅ Installed %s version %s\n' "$${NAME}" "$${VER}"
