@@ -224,6 +224,5 @@ info/treesitter.md: info/cargo-binstall.md
 	[ -n "$${VER}" ] || VER=unknown
 	$(call to_info,wasmtime,$${VER},fast and secure runtime for WebAssembly)
 
-
 cargo-install: info/cargo-binstall.md info/wasmtime.md
 	printf '✅ cargo install completed \n'
