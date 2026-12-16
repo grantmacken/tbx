@@ -3,9 +3,9 @@ WORKING_CONTAINER := tbx-working-container
 include ../inc/define.mk
 
 ## LIST OF PACKAGES TO INSTALL
-DNF_LIST     :=  ShellCheck shfmt
-BIN_LIST    :=  lua-language-server
-NPM_LIST     :=  pi-coding-agent
+DNF_LIST    :=  ShellCheck shfmt
+BIN_LIST    :=  lua-language-server 
+NPM_LIST    :=  pi-coding-agent copilot-language-server vscode-langservers-extracted yaml-language-server 
 
 default: init $(BIN_LIST) $(NPM_LIST)
 
@@ -28,6 +28,7 @@ push:
 	buildah push ghcr.io/grantmacken/tbx:latest
 	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
 
+
 lua-language-server: scripts/lua-language-server info/lua-language-server.md
 
 scripts/lua-language-server:
@@ -43,7 +44,6 @@ latest/lua-language-server.json:
 
 info/lua-language-server.md: latest/lua-language-server.json
 	mkdir -p $(dir $@)
-	# echo '##[ $(basename $(notdir $@)) ]##'
 	PKG=$(basename $(notdir $@))
 	# echo " - Binary Name:  $${PKG}"
 	SRC=$(shell $(call bduContains,linux-x64.tar.gz,$<))
@@ -64,7 +64,20 @@ info/lua-language-server.md: latest/lua-language-server.json
 	$(call to_info,$${PKG},$${VER},'Lua language server')
 	printf '✅ Installed %s version %s\n' "$${PKG}" "$${VER}"
 
+## NPM INSTALLS
 
+copilot-language-server: info/copilot-language-server.md
+info/copilot-language-server.md:
+	# echo '##[ $(basename $(notdir $@)) ]##'
+	PKG=$(basename $(notdir $@))
+	JSON=$$($(RUN) npm view --json @github/copilot-language-server | jq '.')
+	NAME=$$(echo $$JSON | jq -r '.name')
+	VER=$$(echo $$JSON | jq -r '."dist-tags".latest')
+	SUM=$$(echo $$JSON | jq -r '.description')
+	$(NPM_INSTALL) $${NAME}@$${VER} &> /dev/null
+	# success|failure check
+	# TODO
+	$(call to_info,$${PKG},$${VER},$${SUM})
 
 pi-coding-agent: info/pi-coding-agent.md
 info/pi-coding-agent.md:
@@ -80,3 +93,37 @@ info/pi-coding-agent.md:
 	$(RUN) pi --version &> /dev/null
 	$(call to_info,$${NAME},$${VER},$${SUM})
 	printf '✅ Installed %s version %s\n' "$${NAME}" "$${VER}"
+
+vscode-langservers-extracted: info/vscode-langservers-extracted.md
+info/vscode-langservers-extracted.md:
+	# echo '##[ $(basename $(notdir $@)) ]##'
+	PKG=$(basename $(notdir $@))
+	JSON=$$($(RUN) npm view --json $${PKG} | jq '.')
+	NAME=$$(echo $$JSON | jq -r '.name')
+	VER=$$(echo $$JSON | jq -r '."dist-tags".latest')
+	SUM=$$(echo $$JSON | jq -r '.description')
+	$(RUN) npm install --global $${NAME}@$${VER} &> /dev/null
+	# success|failure check
+	#  "vscode-css-language-server": "bin/vscode-css-language-server",
+	#  "vscode-eslint-language-server": "bin/vscode-eslint-language-server",
+	#  "vscode-html-language-server": "bin/vscode-html-language-server",
+	#  "vscode-json-language-server": "bin/vscode-json-language-server",
+	#  "vscode-markdown-language-server": "bin/vscode-markdown-language-server"
+	$(call to_info,vscode-langservers,$${VER},$${SUM})
+
+yaml-language-server: info/yaml-language-server.md
+info/yaml-language-server.md:
+	# echo '##[ $(basename $(notdir $@)) ]##'
+	PKG=$(basename $(notdir $@))
+	JSON=$$($(RUN) npm view --json $${PKG} | jq '.')
+	NAME=$$(echo $$JSON | jq -r '.name')
+	VER=$$(echo $$JSON | jq -r '."dist-tags".latest')
+	SUM=$$(echo $$JSON | jq -r '.description')
+	$(RUN) npm install --global $${NAME}@$${VER} &> /dev/null
+	# success|failure check
+	# TODO
+	$(call to_info,$${NAME},$${VER},$${SUM})
+
+
+
+
