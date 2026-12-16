@@ -26,7 +26,7 @@ jobs:
           password: ${{ github.token }}
       - uses: actions/checkout@v4
       - name: buildah toolbox build
-        run: cd coding && make
+        run: cd coding && make && make push
       # - name: Set up Git
       #   run: |
       #     git config --local user.name "github-actions[bot]"
