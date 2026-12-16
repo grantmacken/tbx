@@ -1,11 +1,8 @@
 name: tbx_build
 on:
-  push:
-    branches:
-      - coding
-  # Run weekly on Sunday at 00:00 UTC
-  # schedule:
-  #   - cron: '0 0 * * 0'
+  # Run weekly Monday early morning NZ time (Sunday 17:00 UTC), after tbx.yml
+  schedule:
+    - cron: '0 17 * * 0'
   # Allow manual triggering
   workflow_dispatch:
 jobs:
