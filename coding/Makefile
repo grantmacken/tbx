@@ -11,7 +11,7 @@ NPM_LIST    :=  pi-coding-agent \
 				yaml-language-server \
 				bash-language-server
 
-default: init $(BIN_LIST) $(NPM_LIST)
+default: init dnf $(BIN_LIST) $(NPM_LIST) 
 
 init: 
 	buildah from "ghcr.io/grantmacken/tbx:latest" &>/dev/null
@@ -27,11 +27,17 @@ init:
 	# --env UV_TOOL_DIR=/var/lib/uv_tools 
 	echo '✅ Base image pulled and working container created'
 
+
+
 push: 
 	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx-coding:latest
 	buildah push ghcr.io/grantmacken/tbx-coding:latest
 	printf '✅ Image pushed to ghcr.io/grantmacken/tbx-coding:latest\n'
 
+dnf:
+	echo '##[ $@ ]##'
+	$(INSTALL) $(DNF_LIST) &>/dev/null
+	echo '✅ DNF packages installed'
 
 lua-language-server: scripts/lua-language-server info/lua-language-server.md
 
@@ -86,7 +92,6 @@ pi-coding-agent: info/pi-coding-agent.md
 info/pi-coding-agent.md:
 	# echo '##[ $(basename $(notdir $@)) ]##'
 	JSON=$$($(RUN) npm view --json @earendil-works/pi-coding-agent | jq '.')
-	npm view --json @earendil-works/pi-coding-agent | jq '.name'
 	# extract 'name', 'version', 'description' into to a table row
 	NAME=$(basename $(notdir $@))
 	VER=$$(echo $$JSON | jq -r '."dist-tags".latest')
