@@ -5,12 +5,16 @@ include ../inc/define.mk
 ## LIST OF PACKAGES TO INSTALL
 DNF_LIST    :=  ShellCheck shfmt
 BIN_LIST    :=  lua-language-server 
-NPM_LIST    :=  pi-coding-agent copilot-language-server vscode-langservers-extracted yaml-language-server 
+NPM_LIST    :=  pi-coding-agent \
+				copilot-language-server \
+				vscode-langservers-extracted \
+				yaml-language-server \
+				bash-language-server
 
 default: init $(BIN_LIST) $(NPM_LIST)
 
 init: 
-	buildah from "ghcr.io/grantmacken/tbx:latest"
+	buildah from "ghcr.io/grantmacken/tbx:latest" &>/dev/null
 	buildah config \
 	--label summary='coding toolbox extras' \
 	--label maintainer='Grant MacKenzie <grantmacken@gmail.com>' \
@@ -24,9 +28,9 @@ init:
 	echo '✅ Base image pulled and working container created'
 
 push: 
-	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
-	buildah push ghcr.io/grantmacken/tbx:latest
-	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
+	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx-coding:latest
+	buildah push ghcr.io/grantmacken/tbx-coding:latest
+	printf '✅ Image pushed to ghcr.io/grantmacken/tbx-coding:latest\n'
 
 
 lua-language-server: scripts/lua-language-server info/lua-language-server.md
@@ -34,9 +38,8 @@ lua-language-server: scripts/lua-language-server info/lua-language-server.md
 scripts/lua-language-server:
 	mkdir -p $(dir $@)
 	printf '%s\n' '#!/usr/bin/bash' 'exec "/usr/local/lua-language-server/bin/lua-language-server" "$$@"' > $@
-	chmod +x $@
+	chmod +x $@ 
 	$(ADD) scripts/ $(DIR_BIN)/ &>/dev/null
-
 
 latest/lua-language-server.json:
 	mkdir -p $(dir $@)
@@ -110,6 +113,7 @@ info/vscode-langservers-extracted.md:
 	#  "vscode-json-language-server": "bin/vscode-json-language-server",
 	#  "vscode-markdown-language-server": "bin/vscode-markdown-language-server"
 	$(call to_info,vscode-langservers,$${VER},$${SUM})
+	printf '✅ Installed %s version %s\n' "vscode-langservers" "$${VER}"
 
 yaml-language-server: info/yaml-language-server.md
 info/yaml-language-server.md:
@@ -123,7 +127,21 @@ info/yaml-language-server.md:
 	# success|failure check
 	# TODO
 	$(call to_info,$${NAME},$${VER},$${SUM})
+	printf '✅ Installed %s version %s\n' "$${NAME}" "$${VER}"
 
 
 
-
+bash-language-server: info/bash-language-server.md
+info/bash-language-server.md:
+	# echo '##[ $(basename $(notdir $@)) ]##'
+	PKG=$(basename $(notdir $@))
+	JSON=$$($(RUN) npm view --json $${PKG} | jq '.')
+	# From the veiw extract 'name', 'version', 'description'
+	NAME=$$(echo $$JSON | jq -r '.name')
+	VER=$$(echo $$JSON | jq -r '."dist-tags".latest')
+	SUM=$$(echo $$JSON | jq -r '.description')
+	# install the package globally and use the latest version
+	$(RUN) npm install --global $${NAME}@$${VER} &> /dev/null
+	# success|failure check
+	$(RUN) $${PKG} --version &> /dev/null
+	$(call to_info,$${NAME},$${VER},$${SUM})
