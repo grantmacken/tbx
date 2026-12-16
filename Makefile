@@ -17,11 +17,7 @@ DNF_LIST := $(TOOLS) $(RUNTIMES) $(DB) $(BUILD)
 INFO_LIST := neovim # erlang elixir erlang-rebar3 gleam
 .PHONY: default init push dnf_install neovim_install otp_install cargo-install FORCE
 
-default: init # install neovim otp bininstall README.md
-	printf '✅ %s toolbox built from: %s\n' $@ $(WORKING_CONTAINER)
-	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest &>/dev/null
-	buildah push ghcr.io/grantmacken/tbx:latest &>/dev/null
-	printf '✅ Image pushed to ghcr.io/grantmacken/tbx:latest\n'
+default: init 
 
 push:
 	buildah commit $(WORKING_CONTAINER) ghcr.io/grantmacken/tbx:latest
@@ -227,7 +223,6 @@ info/treesitter.md: info/cargo-binstall.md
 	VER=$$($(RUN)  tree-sitter --version | grep -oP 'v\K\d+\.\d+')
 	[ -n "$${VER}" ] || VER=unknown
 	$(call to_info,wasmtime,$${VER},fast and secure runtime for WebAssembly)
-
 
 cargo-install: info/cargo-binstall.md info/wasmtime.md
 	printf '✅ cargo install completed \n'
