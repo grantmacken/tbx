@@ -19,7 +19,7 @@ The following applications are included in this toolbox:
 | atuin          | 18.12.1  | Magical shell history                                                                 |
 | autoconf       | 2.73     | A GNU tool for automatically configuring source code                                  |
 | bat            | 0.26.1   | Cat(1) clone with wings                                                               |
-| cargo          | 1.100.0  | Rust's package manager and build tool                                                 |
+| cargo          | 1.100.1  | Rust's package manager and build tool                                                 |
 | cargo-binstall | 1.30.0   | binary installer for cargo crates                                                     |
 | elixir         | v1.20.5  | elixir programming language                                                           |
 | Erlang/OTP     | 29.2     | erlang programming language and runtime system                                        |
@@ -42,10 +42,10 @@ The following applications are included in this toolbox:
 | pkgconf        | 2.5.1    | Package compiler and linker metadata toolkit                                          |
 | rebar3         | 3.28.1   | a tool for working with Erlang projects                                               |
 | ripgrep        | 15.2.0   | Line-oriented search tool                                                             |
-| rust           | 1.100.0  | The Rust Programming Language                                                         |
+| rust           | 1.100.1  | The Rust Programming Language                                                         |
 | sqlite         | 3.54.1   | Library that implements an embeddable SQL database engine                             |
 | stow           | 2.4.1    | Manage the installation of software packages from source                              |
-| uv             | 0.13.13  | An extremely fast Python package installer and resolver, written in Rust              |
-| wasmtime       | 51.0.1   | fast and secure runtime for WebAssembly                                               |
+| uv             | 0.13.14  | An extremely fast Python package installer and resolver, written in Rust              |
+| wasmtime       | 51.0.2   | fast and secure runtime for WebAssembly                                               |
 | wl-clipboard   | 2.3.0    | Command-line copy/paste utilities for Wayland                                         |
 | zoxide         | 0.9.9    | Smarter cd command for your terminal                                                  |
